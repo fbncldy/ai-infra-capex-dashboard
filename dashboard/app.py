@@ -320,7 +320,9 @@ with tab_overview:
         f"{int(CLOUD.index.max() - CLOUD.index.min())} years to go from "
         f"{CLOUD.iloc[0]:.0f}% to {CLOUD.iloc[-1]:.0f}% of EU firms; AI is at "
         f"{AI_USE.iloc[-1]:.0f}%. Usage is broad but shallow, and AI adds to "
-        f"the security bill as published vulnerabilities hit records.\n"
+        f"the security bill: published vulnerabilities hit records, and AI "
+        f"findings led the NSA to urge an immediate move to post-quantum "
+        f"encryption in December 2026.\n"
         f"- **Integrated incumbents will be harder to displace than carriers "
         f"were.** Every layer is racing to own distribution, data and customer "
         f"lock-in, and today's leaders produce the intelligence itself and "
@@ -2083,7 +2085,15 @@ with tab_customer:
         f"{CVE_LAST}, against {CVE[CVE_FULL]:,.0f} in all of {CVE_FULL}. AI "
         "tools find flaws faster than vendors can patch them, and AI-written "
         "code failed security tests in 45% of tasks in Veracode's 2025 "
-        "benchmark.")
+        "benchmark.\n"
+        "- **AI is pulling the post-quantum upgrade forward.** On 2 December "
+        "2026 the NSA told operators of national-security systems to move to "
+        "post-quantum cryptography immediately, after US AI companies "
+        "disclosed discoveries that affect some encryption in use. Officials "
+        "see no immediate, widespread threat, but eight of the largest AI and "
+        "cloud providers urged all organizations to adopt NIST's post-quantum "
+        "standards, which means replacing encryption across most enterprise "
+        "systems.")
 
     st.markdown("---")
     st.markdown("#### How long adoption takes: cloud vs AI "
@@ -2192,3 +2202,46 @@ with tab_customer:
         "load. Exploited vulnerabilities have not risen in step. Veracode's "
         "2026 security pass rate for AI-generated code was 56%, unchanged on "
         "2025.")
+
+    st.markdown("#### Post-quantum migration: AI pulls the next security bill "
+                "forward")
+    st.dataframe(pd.DataFrame([
+        {"Date": "Jun 2026", "Step": "Executive Order 14412, Securing the "
+         "Nation Against Advanced Cryptographic Attacks", "Who": "Federal "
+         "agencies", "What it requires": "Name a migration lead; set the path "
+         "to quantum-resistant encryption"},
+        {"Date": "2 Dec 2026", "Step": "NSA advisory and joint NSA, CISA and "
+         "ONCD statement", "Who": "National Security Systems and their "
+         "contractors", "What it requires": "Immediately accelerate the move "
+         "to post-quantum cryptography, after AI companies disclosed findings "
+         "that affect some encryption in use"},
+        {"Date": "2 Dec 2026", "Step": "Joint statement by Amazon, Anthropic, "
+         "Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle", "Who":
+         "All organizations", "What it requires": "Adopt NIST's post-quantum "
+         "standards"},
+        {"Date": "Dec 2026", "Step": "Procurement rule (FAR) proposal due",
+         "Who": "Federal contractors", "What it requires": "Post-quantum "
+         "requirements in government contracts"},
+        {"Date": "2027", "Step": "CNSA 2.0 applies to new acquisitions",
+         "Who": "National Security Systems", "What it requires": "New "
+         "equipment must use the NSA's quantum-resistant algorithm suite"},
+        {"Date": "31 Dec 2030", "Step": "Key-establishment deadline",
+         "Who": "Federal high-value and high-impact systems",
+         "What it requires": "Quantum-resistant key exchange"},
+        {"Date": "31 Dec 2031", "Step": "Signature deadline", "Who": "Federal "
+         "high-value and high-impact systems", "What it requires":
+         "Quantum-resistant digital signatures"},
+    ]), width="stretch", hide_index=True)
+    st.caption(
+        "**Sources:** NSA, CISA and ONCD joint statement (2 Dec 2026); NSA "
+        "advisory via Breaking Defense; Executive Order 14412 (Jun 2026) via "
+        "The Hacker News and Palo Alto Networks.  \n**Notes:** the government "
+        "says the disclosed AI findings (it uses the term super intelligence) "
+        "do not present an immediate and widespread threat, and did not say "
+        "what was found or that RSA or elliptic-curve encryption is broken. "
+        "The risk it cites is adversaries harvesting encrypted data now to "
+        "decrypt later, as AI and quantum computing advance. Breaking Defense "
+        "reads the advisory as hastening the earlier 2030 timelines, though "
+        "no new dates were set. For customers this is a multi-year "
+        "replacement of encryption across software, devices and networks, "
+        "on top of the patching load above.")
