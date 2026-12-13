@@ -296,7 +296,10 @@ with tab_overview:
         f"- **The infrastructure debt rests on lab revenue.** Lab compute "
         f"contracts back NeoCloud backlogs, which secure over \\$20B of "
         f"GPU-backed debt tied to one chip vendor, so trouble at the labs would "
-        f"travel back through credit.\n"
+        f"travel back through credit. The strain is showing: in December 2026 "
+        f"Nscale paused a campus for Anthropic while it seeks about \\$30B of "
+        f"financing, and two-thirds of the data centers queuing for Texas grid "
+        f"power have no customer yet.\n"
         f"- **Model makers face fast commoditization.** About "
         f"{CHATGPT_LAST['wau_m'] / 1000:.1f}B people reportedly use ChatGPT "
         f"weekly but only about 5% paid at the last disclosure, leading labs "
@@ -1029,7 +1032,27 @@ with tab_dc:
         "sales 61% in the quarter and guides 2026 revenue up "
         f"{(_vt[2026] / _vt[2025] - 1) * 100:.0f}% to \\${_vt[2026]:.1f}B.\n"
         "- **Power access decides where capacity gets built**, making on-site "
-        "generation and nuclear deals a competitive edge.")
+        "generation and nuclear deals a competitive edge.\n"
+        "- **Much of the announced pipeline is speculative.** About two-thirds "
+        "of the 429 data centers seeking Texas grid power have no customer "
+        "under contract, ERCOT reported in December 2026. Together they "
+        "request 177 GW by 2032, nearly double the state's record peak of "
+        "91 GW, and plan about \\$4T of investment. Speculators are packaging "
+        "land with power to pitch to tech companies, and data centers became "
+        "an election issue: Texas's incoming governor campaigned for tighter "
+        "regulation.\n"
+        "- **Financing is tightening for builders without investment-grade "
+        "tenants.** Nscale paused a campus for Anthropic in December 2026 "
+        "while it seeks about \\$30B of financing, and debt investors are "
+        "cooling on projects not backed by investment-grade contracts. "
+        "Capacity the hyperscalers build on their own balance sheets gains "
+        "value if others stall.\n"
+        "- **Skilled labor is the other physical constraint.** 42% of US "
+        "contractors report projects delayed by worker shortages, and the "
+        "AGC says data-center demand keeps the market tight. Electrical work "
+        "is the largest skills gap among data-center operators (38% report "
+        "it), and new electricians take a multi-year apprenticeship to train, "
+        "so supply responds slowly.")
 
     st.markdown("---")
     st.markdown("#### Data centers vs offices, warehouses and retail "
@@ -1116,6 +1139,36 @@ with tab_dc:
         "Vertiv sells data-center power and cooling, and its hatched 2026 bar "
         "is guidance (it stopped disclosing backlog after 2025). Siemens "
         "Energy and Schneider Electric report in euros and are not charted.")
+
+    st.markdown("#### Texas: requested load vs the grid's record peak (GW)")
+    tx = load_csv("texas_large_load.csv")
+    figtx = go.Figure(go.Bar(
+        x=tx["item"], y=tx["gw"], text=tx["gw"],
+        texttemplate="%{text:.0f} GW", textposition="outside",
+        marker_color=[GREY if k == "grid" else BLUE for k in tx["kind"]],
+        marker_pattern_shape=["" if k == "grid" else "/" for k in tx["kind"]],
+        customdata=tx["note"],
+        hovertemplate="%{x}: %{y} GW<br>%{customdata}<extra></extra>"))
+    figtx.update_layout(height=340, yaxis_title="GW",
+                        yaxis_range=[0, tx["gw"].max() * 1.15])
+    st.plotly_chart(figtx, width="stretch")
+    st.caption(
+        "**Sources:** ERCOT Data Center State and Community Impact Report (10 "
+        "Dec 2026) via Utility Dive and Community Impact; Financial Times "
+        "(Governor Abbott's August figure).  \n**Notes:** requests are "
+        "applications for grid connection, not commitments: about two-thirds "
+        "of the 429 data centers surveyed have no end-use customer under "
+        "contract, and large projects are three times as likely as medium ones "
+        "to have one. Developers expect about \\$214B of public assistance, "
+        "about 5% of planned investment, mostly from the state sales-tax "
+        "exemption that both parties now want repealed. The 474 GW figure "
+        "covers all large loads, including crypto mines.")
+
+    st.caption(
+        "**Labor sources:** AGC and NCCER 2026 Workforce Survey (1,830 "
+        "responses; 42% report shortage-driven delays); Uptime Institute "
+        "Global Data Center Survey 2026 (electrical skills gap 38%); BLS "
+        "(818,700 US electricians in 2024, projected +9% by 2034).")
 
     st.markdown("---")
     st.markdown("#### Gigawatt-scale buildout")
@@ -1515,11 +1568,10 @@ with tab_neo:
         "largest customer and signed \\$17-19B with Nebius. Suppliers often "
         "guarantee the leases or extend the credit.\n"
         "- **The largest players built over \\$100B of backlog in two years.** "
-        f"CoreWeave holds \\${cw_backlog:,.1f}B, Nscale \\$103B and Nebius "
-        "\\$45B. CoreWeave and Nebius are listed and Crusoe and Lambda private; "
-        "Nscale filed for a New York listing in September 2026 but has not yet "
-        "priced, with valuations discussed between \\$16B and \\$35B against "
-        "\\$14.6B privately.\n"
+        f"CoreWeave holds \\${cw_backlog:,.1f}B, Nscale about \\$105B and "
+        "Nebius \\$45B. CoreWeave and Nebius are listed and Crusoe and Lambda "
+        "private; Nscale postponed its New York listing to 2027 after "
+        "investors reportedly offered \\$16-19B against the \\$35B it sought.\n"
         "- **The economics behind those backlogs are deeply negative.** Nscale "
         "lost \\$1.02B on \\$140.6M of revenue in the first half of 2026, about "
         "seven times revenue; Oracle, running the same model at far greater "
@@ -1534,6 +1586,16 @@ with tab_neo:
         "xAI agreement signed in May 2026, priced near \\$38B per gigawatt a "
         "year, lets either side exit on 90 days' notice, according to SpaceX's "
         "listing prospectus.\n"
+        "- **The first NeoCloud has hit a funding wall.** In December 2026 "
+        "Nscale paused its West Virginia campus for Anthropic, a six-year "
+        "contract worth about \\$44.6B, while it seeks roughly \\$30B of "
+        "project financing, more than eight times its September cash. Talks "
+        "on an NVIDIA credit backstop have not succeeded, it cancelled a "
+        "\\$1.65B acquisition, and Anthropic can exit if financing or delivery "
+        "slips. CoreWeave shares are down about two-thirds from their May "
+        "peak. NeoClouds are under 10% of planned data-center spend for "
+        "2027-30, so a failure would hit equity holders harder than the wider "
+        "buildout.\n"
         "- **Contracts outlast the chips that serve them.** Over \\$20B of "
         "sector debt is secured against GPUs that depreciate over 4 to 6 years, "
         "while rental contracts can run past ten, leaving operators exposed to "
@@ -1563,13 +1625,16 @@ with tab_neo:
                        yaxis_title="$B", hovermode="x unified")
     st.plotly_chart(fign, width="stretch")
     st.caption(
-        "**Sources:** company filings and press; FT on Nscale (Nebius bar "
+        "**Sources:** company filings and press; FT on Nscale (Dec-2026, "
+        "citing Bloomberg Intelligence for the NeoCloud share of spend); "
+        "Bloomberg on the Anthropic contract (Nebius bar "
         "estimated from disclosed Microsoft \\$17-19B and Meta \\$27B "
         "contracts).  \n**Notes:** "
         f"CoreWeave's backlog (\\${cw_backlog:,.1f}B at Q3 2026, up from "
         "\\$104.2B in Q2) dwarfs revenue and is concentrated (OpenAI added "
         "\\$11.2B); Crusoe and Lambda are private (revenue only) and Nscale "
-        "shows about \\$103B of total contract value from its IPO filing. "
+        "shows about \\$105B of contracted revenue (November 2026, per the FT; "
+        "\\$103B in its IPO filing). "
         "Backlog measures contracted intent: terms vary and some carry 90-day "
         "termination rights. GPUs depreciate over 4-6 years while "
         "rental pricing can move faster, and over \\$20B of sector debt is "
