@@ -1,5 +1,0 @@
-item,gw,kind,source_type,note
-ERCOT record peak demand (Jul-2026),91,grid,reported,All-time peak set in July 2026 (ERCOT via Utility Dive and Community Impact)
-Data-center requests by 2028,131,request,reported,ERCOT Data Center State and Community Impact Report (10 Dec 2026); 429 facilities
-Data-center requests by 2032,177,request,reported,Same report; about two-thirds of facilities have no end-use customer under contract
-All large-load requests (Aug-2026),474,request,reported,Figure cited by Governor Abbott when ordering the audit (via FT); includes non-data-center loads

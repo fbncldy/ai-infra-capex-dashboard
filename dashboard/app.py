@@ -1033,14 +1033,11 @@ with tab_dc:
         f"{(_vt[2026] / _vt[2025] - 1) * 100:.0f}% to \\${_vt[2026]:.1f}B.\n"
         "- **Power access decides where capacity gets built**, making on-site "
         "generation and nuclear deals a competitive edge.\n"
-        "- **Much of the announced pipeline is speculative.** About two-thirds "
-        "of the 429 data centers seeking Texas grid power have no customer "
-        "under contract, ERCOT reported in December 2026. Together they "
-        "request 177 GW by 2032, nearly double the state's record peak of "
-        "91 GW, and plan about \\$4T of investment. Speculators are packaging "
-        "land with power to pitch to tech companies, and data centers became "
-        "an election issue: Texas's incoming governor campaigned for tighter "
-        "regulation.\n"
+        "- **Much of the announced pipeline is speculative.** Developers are "
+        "packaging land with power to pitch to tech companies before they have "
+        "tenants. In Texas, for example, about two-thirds of the data centers "
+        "seeking grid power have no customer under contract (ERCOT, December "
+        "2026).\n"
         "- **Financing is tightening for builders without investment-grade "
         "tenants.** Nscale paused a campus for Anthropic in December 2026 "
         "while it seeks about \\$30B of financing, and debt investors are "
@@ -1140,35 +1137,13 @@ with tab_dc:
         "is guidance (it stopped disclosing backlog after 2025). Siemens "
         "Energy and Schneider Electric report in euros and are not charted.")
 
-    st.markdown("#### Texas: requested load vs the grid's record peak (GW)")
-    tx = load_csv("texas_large_load.csv")
-    figtx = go.Figure(go.Bar(
-        x=tx["item"], y=tx["gw"], text=tx["gw"],
-        texttemplate="%{text:.0f} GW", textposition="outside",
-        marker_color=[GREY if k == "grid" else BLUE for k in tx["kind"]],
-        marker_pattern_shape=["" if k == "grid" else "/" for k in tx["kind"]],
-        customdata=tx["note"],
-        hovertemplate="%{x}: %{y} GW<br>%{customdata}<extra></extra>"))
-    figtx.update_layout(height=340, yaxis_title="GW",
-                        yaxis_range=[0, tx["gw"].max() * 1.15])
-    st.plotly_chart(figtx, width="stretch")
     st.caption(
-        "**Sources:** ERCOT Data Center State and Community Impact Report (10 "
-        "Dec 2026) via Utility Dive and Community Impact; Financial Times "
-        "(Governor Abbott's August figure).  \n**Notes:** requests are "
-        "applications for grid connection, not commitments: about two-thirds "
-        "of the 429 data centers surveyed have no end-use customer under "
-        "contract, and large projects are three times as likely as medium ones "
-        "to have one. Developers expect about \\$214B of public assistance, "
-        "about 5% of planned investment, mostly from the state sales-tax "
-        "exemption that both parties now want repealed. The 474 GW figure "
-        "covers all large loads, including crypto mines.")
-
-    st.caption(
-        "**Labor sources:** AGC and NCCER 2026 Workforce Survey (1,830 "
-        "responses; 42% report shortage-driven delays); Uptime Institute "
-        "Global Data Center Survey 2026 (electrical skills gap 38%); BLS "
-        "(818,700 US electricians in 2024, projected +9% by 2034).")
+        "**Pipeline, financing and labor sources:** ERCOT Data Center State "
+        "and Community Impact Report (Dec 2026); FT on Nscale (Dec 2026); AGC "
+        "and NCCER 2026 Workforce Survey (1,830 responses; 42% report "
+        "shortage-driven delays); Uptime Institute Global Data Center Survey "
+        "2026 (electrical skills gap 38%); BLS (818,700 US electricians in "
+        "2024, projected +9% by 2034).")
 
     st.markdown("---")
     st.markdown("#### Gigawatt-scale buildout")
