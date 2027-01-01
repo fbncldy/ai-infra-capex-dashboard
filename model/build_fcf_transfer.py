@@ -49,6 +49,7 @@ YTD_END = "09-30"
 HYP_OCF_GROWTH_27 = 0.20
 HYP_CAPEX_27 = 1100.0
 NV_EARLY_CAPEX = 0.6e9                 # FY2019-21 capex not tagged; immaterial
+BIG5 = ["Alphabet", "Microsoft", "Amazon", "Meta", "Oracle"]
 
 
 def load_annual(name: str) -> dict[int, float]:
@@ -85,9 +86,13 @@ def semis() -> dict[int, tuple[float, str]]:
 
 
 def hyperscalers() -> dict[int, tuple[float, str]]:
+    # The original five only: SpaceX (xAI) has no 2027 consensus, so adding it
+    # would break the series; the app states it separately.
     ocf = pd.read_csv(PROC / "hyperscaler_ocf.csv")
     cap = pd.read_csv(PROC / "hyperscaler_capex.csv")
     guide = pd.read_csv(PROC / "capex_guidance_2026.csv").set_index("company")
+    ocf, cap = (d[d["company"].isin(BIG5)] for d in (ocf, cap))
+    guide = guide.loc[[c for c in guide.index if c in BIG5]]
     m = ocf.merge(cap, on=["company", "fiscal_year"])
     m["fcf"] = (m["ocf_usd_m"] - m["capex_usd_m"]) / 1000
     out = {y: (float(m.loc[m.fiscal_year == y, "fcf"].sum()), "reported")

@@ -102,8 +102,9 @@ lab_hist = load_csv("lab_revenue_history.csv")
 ant_ue = load_csv("anthropic_unit_economics.csv")
 cves = load_csv("cve_counts.csv")
 dc_power = load_csv("dc_power_by_region.csv")
+apps = load_csv("app_supply_demand.csv")
 
-DATA_UPDATED = "November 2026"
+DATA_UPDATED = "January 2027"
 
 YEARS = sorted(capex["fiscal_year"].unique())
 # Latest fiscal year in which every company has reported. Microsoft (Jun)
@@ -121,8 +122,16 @@ _closed = capex[capex["fiscal_year"] == FC_YEAR].set_index("company")["capex_usd
 CAPEX_FC = float(sum(_closed.get(co, mid) for co, mid
                      in zip(guidance["company"], guidance["capex_mid_b"])))
 # 2027 aggregate consensus (Goldman citing the Street, Sep-2026: ~$1.1T, range
-# $0.9-1.3T); no company split is published
+# $0.9-1.3T) covers the original five; no company split is published and
+# SpaceX (xAI) has no 2027 consensus
 CAPEX_CONSENSUS_B = 1100.0
+# SpaceX, which owns xAI, joined the group in 2026 (model/add_spacex.py)
+SPX_FC = float(guidance.loc[guidance["company"] == "SpaceX", "capex_mid_b"].iloc[0])
+CAPEX_FC5 = CAPEX_FC - SPX_FC                       # the original five
+_spx = capex[capex["company"] == "SpaceX"].set_index("fiscal_year")["capex_usd_b"]
+_spx_ocf = ocf[ocf["company"] == "SpaceX"].set_index("fiscal_year")["ocf_usd_m"] / 1000
+SPX_CAPEX_OCF_25 = _spx[2025] / _spx_ocf[2025] * 100
+SPX_9M_FCF = 13.10 - 48.07      # 10-Q, nine months to Sep-2026: OCF less capex
 # Free cash flow by basket and year (built by model/build_fcf_transfer.py)
 _fcf = fcf_transfer.pivot(index="year", columns="group", values="fcf_b")
 HYP_FCF, SEMI_FCF = _fcf["Hyperscalers"], _fcf["Semiconductors"]
@@ -197,6 +206,7 @@ COMPANY_COLORS = {
     "Meta": GREEN,
     "Microsoft": RED,
     "Oracle": PURPLE,
+    "SpaceX": "#00838F",
 }
 
 
@@ -241,8 +251,11 @@ with tab_overview:
     total_now = latest["capex_usd_b"].sum()
     total_prev = prev["capex_usd_b"].sum()
     first_yr = min(YEARS)
+    # like-for-like growth: only companies reported in the first year
+    _lfl = view[view["fiscal_year"] == first_yr]["company"].unique()
     total_first = view[view["fiscal_year"] == first_yr]["capex_usd_b"].sum()
-    cagr = (total_now / total_first) ** (1 / (YR - first_yr)) - 1
+    _now_lfl = latest[latest["company"].isin(_lfl)]["capex_usd_b"].sum()
+    cagr = (_now_lfl / total_first) ** (1 / (YR - first_yr)) - 1
     yoy = (total_now / total_prev - 1) * 100 if total_prev else 0
     cowos25 = float(cowos.loc[cowos.year == 2025, "cowos_kwpm"].iloc[0])
     cowos26_lo = float(cowos.loc[cowos.year == 2026, "cowos_kwpm_low"].iloc[0])
@@ -257,16 +270,19 @@ with tab_overview:
         f"eroding the pricing power each gave its layer. Value accrues to what "
         f"stays scarce: 1/ distribution, 2/ proprietary data, 3/ regulatory "
         f"position and 4/ customer switching costs.\n"
-        f"- **Hyperscalers increasingly fund capex with debt and equity.** Big-5 "
-        f"capex (Microsoft, Alphabet, Amazon, Meta, Oracle) rises from "
-        f"**\\${total_now:,.0f}B** in FY2025 to **\\${CAPEX_FC:,.0f}B** in "
-        f"fiscal 2026 and around **\\${CAPEX_CONSENSUS_B/1000:.1f}T** in 2027, "
-        f"above global upstream oil and gas investment (about \\$570B). Free "
+        f"- **Hyperscalers increasingly fund capex with debt and equity.** Big-6 "
+        f"capex (Microsoft, Alphabet, Amazon, Meta, Oracle and SpaceX, which "
+        f"owns xAI) rises from **\\${total_now:,.0f}B** in FY2025 to "
+        f"**\\${CAPEX_FC:,.0f}B** in fiscal 2026, above global upstream oil and "
+        f"gas investment (about \\$570B); the original five reach around "
+        f"**\\${CAPEX_CONSENSUS_B/1000:.1f}T** in 2027 on consensus. Their free "
         f"cash flow falls from {money(HYP_FCF[2024])} in 2024 to "
         f"{fcf_level(HYP_FCF[2026])} in fiscal 2026 and about "
-        f"{money(HYP_FCF[2027])} in 2027. The "
-        f"group issued \\$121B of bonds in 2025, "
-        f"four times its five-year average, and Alphabet raised about \\$85B of "
+        f"{money(HYP_FCF[2027])} in 2027, and SpaceX alone spent "
+        f"{money(-SPX_9M_FCF)} more than it generated in the first nine months "
+        f"of 2026. The "
+        f"original five issued \\$121B of bonds in 2025, "
+        f"four times their five-year average, and Alphabet raised about \\$85B of "
         f"equity after its first negative free-cash-flow quarter since listing.\n"
         f"- **Each shortage becomes the next layer's cost and its supplier's "
         f"windfall.** Packaging and memory are sold out through 2026: Microsoft "
@@ -284,7 +300,7 @@ with tab_overview:
         f"spenders.** Global telecom capex (about "
         f"\\${TEL_CAPEX[TEL_REP_YR]:.0f}B in {TEL_REP_YR}, a second year below "
         f"\\$300B) equals about "
-        f"{TEL_CAPEX[TEL_REP_YR] / total_now * 12:.0f} months of Big-5 spending. Equipment vendors "
+        f"{TEL_CAPEX[TEL_REP_YR] / total_now * 12:.0f} months of Big-6 spending. Equipment vendors "
         f"follow the money: Nokia bought Infinera for data-center optics, "
         f"Arista's revenue quadrupled and Ericsson's shrank.\n"
         f"- **Infrastructure margins compress as inference becomes the main "
@@ -322,7 +338,8 @@ with tab_overview:
         f"- **Customers adopt slowly.** Cloud took "
         f"{int(CLOUD.index.max() - CLOUD.index.min())} years to go from "
         f"{CLOUD.iloc[0]:.0f}% to {CLOUD.iloc[-1]:.0f}% of EU firms; AI is at "
-        f"{AI_USE.iloc[-1]:.0f}%. Usage is broad but shallow, and AI adds to "
+        f"{AI_USE.iloc[-1]:.0f}%. Usage is broad but shallow, new apps outpace "
+        f"downloads, and AI adds to "
         f"the security bill: published vulnerabilities hit records, and AI "
         f"findings led the NSA to urge an immediate move to post-quantum "
         f"encryption in December 2026.\n"
@@ -336,8 +353,8 @@ with tab_overview:
 
     st.markdown("##### Spend & demand (downstream)")
     d1, d2, d3, d4 = st.columns(4)
-    d1.metric(f"Big-5 total capex FY{YR}", f"${total_now:,.0f}B", f"{yoy:+.0f}% YoY")
-    d2.metric("Big-5 capex FY2026E", f"${CAPEX_FC:,.0f}B",
+    d1.metric(f"Big-6 total capex FY{YR}", f"${total_now:,.0f}B", f"{yoy:+.0f}% YoY")
+    d2.metric("Big-6 capex FY2026E", f"${CAPEX_FC:,.0f}B",
               f"+{(CAPEX_FC/total_now-1)*100:.0f}% vs FY25")
     d3.metric(f"Capex CAGR FY{first_yr}-{YR}", f"{cagr*100:.0f}%/yr",
               "AI-era acceleration")
@@ -1195,18 +1212,21 @@ with tab_dc:
 with tab_hyper:
     st.markdown("### 7 · Hyperscalers")
     st.markdown(
-        "- **Big-5 capex roughly doubles in 2026 and reaches about "
-        f"\\${CAPEX_CONSENSUS_B/1000:.1f}T in 2027.** It "
-        f"rises from \\${total_now:,.0f}B in FY2025 to \\${CAPEX_FC:,.0f}B in "
-        "fiscal 2026, above global upstream oil and gas investment. These orders "
-        "set accelerator volumes, packaging allocation and the gigawatt "
-        "pipeline for every layer upstream.\n"
+        "- **Big-6 capex roughly doubles in 2026.** It rises from "
+        f"\\${total_now:,.0f}B in FY2025 to \\${CAPEX_FC:,.0f}B in fiscal 2026, "
+        "above global upstream oil and gas investment. SpaceX, which absorbed "
+        f"xAI, adds about \\${SPX_FC:.0f}B, more than Oracle, and the original "
+        f"five reach about \\${CAPEX_CONSENSUS_B/1000:.1f}T in 2027 on "
+        "consensus. These orders set accelerator volumes, packaging allocation "
+        "and the gigawatt pipeline for every layer upstream.\n"
         "- **They increasingly fund capex with debt and equity.** Capex reached "
-        "174% of operating cash flow at Oracle in its year to May 2026 and 94% "
-        "at Amazon in 2025; the group issued \\$121B of bonds in 2025, four "
-        "times its five-year average, and Alphabet raised about \\$85B of "
+        f"{SPX_CAPEX_OCF_25:.0f}% of operating cash flow at SpaceX in 2025, 174% "
+        "at Oracle in its year to May 2026 and 94% at Amazon in 2025; the "
+        "original five issued \\$121B of bonds in 2025, four "
+        "times their five-year average, and Alphabet raised about \\$85B of "
         "equity.\n"
-        "- **Capex has doubled as a share of revenue since 2023**, from 9-20% "
+        "- **Capex has doubled as a share of revenue since 2023** at the original "
+        "five, from 9-20% "
         "to 18-37% in FY2025 (Oracle reached 83% in its year to May 2026), for "
         "businesses that were asset-light a decade ago.\n"
         "- **Returns are starting to compress.** ROCE is still about three times "
@@ -1252,7 +1272,8 @@ with tab_hyper:
                     legendgroup=co, showlegend=False))
                 totals[fc_year] = totals.get(fc_year, 0) + mid
         fig2.add_trace(go.Bar(
-            x=[cons_year], y=[CAPEX_CONSENSUS_B], name="Big-5 (consensus)",
+            x=[cons_year], y=[CAPEX_CONSENSUS_B],
+            name="Original five (consensus, excl. SpaceX)",
             marker_color=GREY, marker_pattern_shape="/", showlegend=False))
         totals[cons_year] = CAPEX_CONSENSUS_B
         tx = sorted(totals)
@@ -1263,19 +1284,23 @@ with tab_hyper:
             textposition="top center", showlegend=False, hoverinfo="skip"))
         fig2.update_xaxes(
             tickmode="array", tickvals=tx,
-            ticktext=[f"{x}E" if x >= fc_year else str(x) for x in tx])
+            ticktext=[f"{x}E<br>(ex SpaceX)" if x == cons_year
+                      else f"{x}E" if x >= fc_year else str(x) for x in tx])
         fig2.update_layout(barmode="stack", height=360, hovermode="x unified",
                            legend_title="", legend_traceorder="reversed",
                            yaxis_title="Capex ($B)", xaxis_title="Fiscal year",
                            yaxis_range=[0, max(totals.values()) * 1.15])
         st.plotly_chart(fig2, width="stretch")
         st.caption(
-            "**Sources:** 10-K filings (EDGAR XBRL); 2026 company guidance; 2027 "
-            "consensus (Moody's, Goldman, BofA).  \n"
+            "**Sources:** 10-K filings (EDGAR XBRL); SpaceX S-1/A and 10-Qs; "
+            "2026 company guidance; 2027 consensus (Moody's, Goldman, BofA).  \n"
             "**Notes:** hatched bars are forecasts. Microsoft and Oracle have "
             "already closed fiscal 2026, so their 2026 bars are actuals; "
-            "Alphabet, Amazon and Meta show guidance midpoints. 2027 is an "
-            "aggregate with no company split.")
+            "Alphabet, Amazon and Meta show guidance midpoints, and SpaceX its "
+            "nine-month actual plus Q4 guidance of \\$35-40B. SpaceX starts in "
+            "2023, the first year in its filings. 2027 is the consensus for the "
+            "original five with no company split; SpaceX has no 2027 "
+            "consensus, so it is left out of that bar.")
     with colB:
         st.markdown("**YoY capex growth (%)**")
         fig3 = px.bar(
@@ -1353,7 +1378,7 @@ with tab_hyper:
     st.caption(
         "**Sources:** 10-K filings (EDGAR XBRL), Janus Henderson, Wolf Street.  \n"
         f"**Notes:** FY2025: {ratio_line}. Fiscal 2026, closed so far: "
-        f"{ratio26}. The group issued \\$121B of bonds in 2025 (4x the "
+        f"{ratio26}. The original five issued \\$121B of bonds in 2025 (4x the "
         "\\$28B five-year average) incl. Meta's \\$30B and an Alphabet 100-year "
         f"bond, at sub-5% rates. Data as of {DATA_UPDATED}.")
 
@@ -1400,7 +1425,10 @@ with tab_hyper:
         f"and {money(SEMI_FCF[2027])} in 2027, led by NVIDIA and Micron. "
         "Hyperscalers use fiscal years; chipmakers "
         "use the calendar year each fiscal year mostly covers, as in the "
-        f"Silicon tab. Data as of {DATA_UPDATED}.")
+        "Silicon tab. The hyperscaler line covers the original five: SpaceX "
+        "has no 2027 consensus, and on its own it spent "
+        f"{money(-SPX_9M_FCF)} more than it generated in the first nine months "
+        f"of 2026. Data as of {DATA_UPDATED}.")
 
     st.markdown("---")
     st.markdown("#### Does the capex still earn its keep? ROCE over time")
@@ -1470,7 +1498,7 @@ with tab_hyper:
     figg.update_layout(barmode="group", height=360, legend_title="",
                        yaxis_title="Capex ($B)", hovermode="x unified")
     st.plotly_chart(figg, width="stretch")
-    st.metric("Big-5 capex FY2026E", f"${gtbl['capex_mid_b'].sum():,.0f}B",
+    st.metric("Big-6 capex FY2026E", f"${gtbl['capex_mid_b'].sum():,.0f}B",
               f"+{(gtbl['capex_mid_b'].sum()/actual25.sum()-1)*100:.0f}% vs FY25")
     st.dataframe(
         gtbl[["company", "fy2025_actual_b", "capex_low_b", "capex_mid_b",
@@ -1503,7 +1531,7 @@ with tab_hyper:
     st.markdown("---")
     st.markdown("#### Hyperscaler capex vs accelerator vendor revenue (\\$B)")
     st.caption(
-        "**Notes:** combined Big-5 capex against NVIDIA and AMD data-center segment "
+        "**Notes:** combined Big-6 capex against NVIDIA and AMD data-center segment "
         "revenue, both reported; shows how much of the capex lands at the chip "
         "vendors.")
     cap_by_year = (view.groupby("fiscal_year")["capex_usd_b"].sum()
@@ -1512,7 +1540,7 @@ with tab_hyper:
     figr = go.Figure()
     figr.add_trace(go.Bar(
         x=cap_by_year.index, y=cap_by_year.values,
-        name="Big-5 hyperscaler capex", marker_color=GREY))
+        name="Big-6 hyperscaler capex", marker_color=GREY))
     figr.add_trace(go.Bar(
         x=av.index, y=av.values,
         name="NVIDIA + AMD data-center revenue", marker_color=GREEN))
@@ -1525,7 +1553,7 @@ with tab_hyper:
         "January, so FY2026 (\\$194B data-center revenue) maps to calendar "
         "2025; AMD's data-center segment starts in 2022. Capex also funds land, "
         "buildings, power and networking, and the vendors sell beyond these "
-        f"five buyers, so the series are not a closed loop. Data as of {DATA_UPDATED}.")
+        f"six buyers, so the series are not a closed loop. Data as of {DATA_UPDATED}.")
 
 # --------------------------------------------------------------------------- #
 # 7 · NeoClouds
@@ -2024,9 +2052,9 @@ with tab_telco:
     k1.metric(f"Global telecom capex {TEL_REP_YR}",
               f"~${TEL_CAPEX[TEL_REP_YR]:.0f}B", "second year below $300B",
               delta_color="off")
-    k2.metric("Big-5 hyperscaler capex 2025", f"${hyp_year.loc[2025]:.0f}B",
+    k2.metric("Big-6 hyperscaler capex 2025", f"${hyp_year.loc[2025]:.0f}B",
               "overtook telecom")
-    k3.metric("Big-5 FY2026E", f"${CAPEX_FC:.0f}B",
+    k3.metric("Big-6 FY2026E", f"${CAPEX_FC:.0f}B",
               f"~{CAPEX_FC / TEL_CAPEX[FC_YEAR]:.1f}x global telecom")
 
     st.markdown("#### Capex: hyperscalers vs telecoms (\\$B)")
@@ -2045,11 +2073,11 @@ with tab_telco:
         line=dict(color=GREY, width=3, dash="dot")))
     figt.add_trace(go.Scatter(
         x=hyp_hist_y, y=[float(hyp_year.loc[y]) for y in hyp_hist_y],
-        name="Big-5 hyperscaler capex", mode="lines+markers",
+        name="Big-6 hyperscaler capex", mode="lines+markers",
         line=dict(color=BLUE, width=3)))
     figt.add_trace(go.Scatter(
         x=[2025, FC_YEAR], y=[float(hyp_year.loc[2025]), CAPEX_FC],
-        name="Big-5 hyperscaler capex (2026E)", mode="lines+markers",
+        name="Big-6 hyperscaler capex (2026E)", mode="lines+markers",
         line=dict(color=BLUE, width=3, dash="dot")))
     figt.update_layout(height=380, hovermode="x unified", legend_title="",
                        yaxis_title="Capex ($B)", xaxis_title="Year")
@@ -2057,7 +2085,7 @@ with tab_telco:
     st.caption(
         "**Sources:** MTN Consulting (telecom, 2025 actual); Dell'Oro (2026 "
         "outlook, about -2%); company filings (hyperscaler).  \n"
-        "**Notes:** telecom is global industry capex; hyperscaler is the Big-5 "
+        "**Notes:** telecom is global industry capex; hyperscaler is the Big-6 "
         "on the same 2026 basis as the Hyperscalers tab. Dotted segments are "
         "forecasts. The lines crossed in 2025, and by 2026 hyperscaler capex is "
         f"about {CAPEX_FC / TEL_CAPEX[FC_YEAR]:.1f} times global telecom capex.")
@@ -2098,6 +2126,7 @@ with tab_customer:
     _c0, _c1 = int(CLOUD.index.min()), int(CLOUD.index.max())
     _a0, _a1 = int(AI_USE.index.min()), int(AI_USE.index.max())
     _match = int((CLOUD - AI_USE[_a1]).abs().idxmin())   # cloud year at AI's level
+    _ap = apps.set_index("year")
     st.markdown(
         "- **Enterprise adoption takes more than a decade.** Paid cloud use "
         f"among EU firms rose from {CLOUD[_c0]:.0f}% in {_c0} to "
@@ -2119,6 +2148,15 @@ with tab_customer:
         + listing([f"{c.lower()} (\\${v:.1f}B)" for c, v in
                    ent_spend.nlargest(2, "spend_b")[["category", "spend_b"]]
                    .itertuples(index=False)]) + ".\n"
+        "- **Everybody builds, fewer download.** New App Store apps rose "
+        f"{(_ap.loc[2025, 'new_apps_k'] / _ap.loc[2024, 'new_apps_k'] - 1) * 100:.0f}% "
+        f"to {_ap.loc[2025, 'new_apps_k']:.0f}K in 2025, the first meaningful "
+        "rise since 2016, and first-quarter 2026 releases were up 80%, with AI "
+        "coding tools the main cause Appfigures cites. Downloads across both "
+        "stores fell for a fifth year, to "
+        f"{_ap.loc[2025, 'downloads_b']:.0f}B, "
+        f"{(1 - _ap.loc[2025, 'downloads_b'] / _ap.loc[2020, 'downloads_b']) * 100:.0f}% "
+        "below the 2020 peak.\n"
         "- **AI raises the security bill.** "
         f"{CVE[CVE_LAST]:,.0f} software vulnerabilities (CVEs, the public "
         f"catalog of known flaws) were published in the first nine months of "
@@ -2214,6 +2252,36 @@ with tab_customer:
             "2025 (of \\$37B total, up from \\$11.5B in 2024); coding tools are "
             "the largest departmental use case at \\$4.2B, behind general "
             "assistants and copilots overall.")
+
+    st.markdown("#### Everybody builds, fewer download: new apps vs app "
+                "downloads (index, 2020 = 100)")
+    figapp = go.Figure()
+    for col, name, color, unit in (
+            ("new_apps_k", "New apps released (App Store)", BLUE, "K apps"),
+            ("downloads_b", "App downloads (App Store + Google Play)", RED,
+             "B downloads")):
+        s = apps[["year", col]].dropna()
+        figapp.add_trace(go.Scatter(
+            x=s["year"], y=s[col] / s.loc[s["year"] == 2020, col].iloc[0] * 100,
+            name=name, mode="lines+markers", connectgaps=True,
+            line=dict(color=color, width=3), customdata=s[col],
+            hovertemplate=f"%{{x}}: index %{{y:.0f}} (%{{customdata:,.1f}} "
+                          f"{unit})<extra></extra>"))
+    figapp.add_hline(y=100, line_dash="dash", line_color=GREY)
+    figapp.update_layout(height=360, legend_title="", hovermode="x unified",
+                         yaxis_title="Index (2020 = 100)")
+    figapp.update_xaxes(dtick=1)
+    st.plotly_chart(figapp, width="stretch")
+    st.caption(
+        "**Sources:** Appfigures (new App Store apps, Dec-2025; downloads, Jan-2026 "
+        "annual report via TechCrunch); Q1 2026 growth via TechCrunch.  \n"
+        "**Notes:** both series are Appfigures estimates, but new apps cover the "
+        "App Store only and downloads both stores, so the chart compares trends "
+        "as an index. Appfigures did not publish 2019 or 2021 values, so those "
+        "years are bridged; 2023 downloads are derived from its reported 3.3% "
+        "decline to 2024. Early 2026 widens the gap: new App Store releases "
+        "rose 80% year on year in the first quarter. Sensor Tower counts "
+        "downloads differently and shows them roughly flat.")
 
     st.markdown("#### Software vulnerabilities published per year (CVEs)")
     figcve = go.Figure()
