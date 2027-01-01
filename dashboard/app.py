@@ -2260,7 +2260,7 @@ with tab_customer:
             ("new_apps_k", "New apps released (App Store)", BLUE, "K apps"),
             ("downloads_b", "App downloads (App Store + Google Play)", RED,
              "B downloads")):
-        s = apps[["year", col]].dropna()
+        s = apps.loc[apps["year"] >= 2020, ["year", col]].dropna()
         figapp.add_trace(go.Scatter(
             x=s["year"], y=s[col] / s.loc[s["year"] == 2020, col].iloc[0] * 100,
             name=name, mode="lines+markers", connectgaps=True,
@@ -2277,8 +2277,8 @@ with tab_customer:
         "annual report via TechCrunch); Q1 2026 growth via TechCrunch.  \n"
         "**Notes:** both series are Appfigures estimates, but new apps cover the "
         "App Store only and downloads both stores, so the chart compares trends "
-        "as an index. Appfigures did not publish 2019 or 2021 values, so those "
-        "years are bridged; 2023 downloads are derived from its reported 3.3% "
+        "as an index. Appfigures did not publish 2021 values, so that year is "
+        "bridged; 2023 downloads are derived from its reported 3.3% "
         "decline to 2024. Early 2026 widens the gap: new App Store releases "
         "rose 80% year on year in the first quarter. Sensor Tower counts "
         "downloads differently and shows them roughly flat.")
