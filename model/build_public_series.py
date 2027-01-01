@@ -119,11 +119,15 @@ def build_semis_monthly() -> None:
     build_semis_annual(raw)
 
 
-# WSTS Spring 2026 forecast release (2 Jun 2026), $B. "Other" = total less
-# logic and memory (microprocessors, analog, discretes, opto, sensors).
+# WSTS Autumn 2026 forecast (1 Dec 2026), $B. The product table is an image,
+# so 2026-27 are derived from its stated figures: 2026 total = 2025 x 2.266
+# (+126.6%), 2027 = $2,598.6B (EE Times Japan); logic $464B in 2026 and +49%
+# in 2027; memory 56.7% and 59.1% of the total. "Other" = total less logic and
+# memory (microprocessors, analog, discretes, opto, sensors). 2025 is actual.
 WSTS_FC = {2025: {"total": 795.640, "logic": 299.547, "memory": 230.042},
-           2026: {"total": 1511.248, "logic": 411.371, "memory": 803.941},
-           2027: {"total": 1913.683, "logic": 522.820, "memory": 1062.085}}
+           2026: {"total": 1802.9, "logic": 464.0, "memory": 1022.3},
+           2027: {"total": 2598.6, "logic": 691.4, "memory": 1535.8}}
+WSTS_FC_LABEL = "WSTS Autumn 2026 forecast (Dec-2026)"
 
 
 def build_semis_annual(monthly: pd.Series) -> None:
@@ -135,7 +139,7 @@ def build_semis_annual(monthly: pd.Series) -> None:
     for y in sorted(WSTS_FC):
         if y not in tot.index:
             rows.append((y, round(WSTS_FC[y]["total"], 1), "forecast",
-                         "WSTS Spring 2026 forecast (Jun-2026)"))
+                         WSTS_FC_LABEL))
     pd.DataFrame(rows, columns=["year", "sales_b", "source_type", "note"]
                  ).to_csv(PROC / "semis_billings.csv", index=False)
     print("annual:", rows[-4:])
@@ -146,7 +150,7 @@ def build_semis_annual(monthly: pd.Series) -> None:
     add = []
     for y, d in WSTS_FC.items():
         st = "reported" if y in tot.index else "forecast"
-        note = "WSTS Spring 2026 release" if y == min(WSTS_FC) else ""
+        note = "WSTS; 2026-27 Autumn 2026 forecast" if y == min(WSTS_FC) else ""
         add += [(y, "Logic (compute)", round(d["logic"], 1), st, note),
                 (y, "Memory (storage)", round(d["memory"], 1), st, ""),
                 (y, "Other (analog/micro/discrete)",
@@ -260,7 +264,8 @@ def build_cves() -> None:
         print("NVD cache missing; keeping cve_counts.csv")
         return
     d = {int(k): v for k, v in json.loads(src.read_text()).items()}
-    last = max(d)
+    import datetime as _dt
+    last = max(d) if max(d) >= _dt.date.today().year else None
     rows = [(y, n, "ytd" if y == last else "reported",
              "Jan-Sep (published to 30 Sep)" if y == last else "")
             for y, n in sorted(d.items())]

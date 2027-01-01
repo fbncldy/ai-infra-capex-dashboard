@@ -1,10 +1,4 @@
 company,fy,revenue_b,source_type,note
-NVIDIA,2020,16.7,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2021)
-NVIDIA,2021,26.9,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2022)
-NVIDIA,2022,27.0,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2023)
-NVIDIA,2023,60.9,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2024)
-NVIDIA,2024,130.5,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2025)
-NVIDIA,2025,215.9,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2026); data-center segment $194B
 AMD,2020,9.8,reported,Calendar year
 AMD,2021,16.4,reported,
 AMD,2022,23.6,reported,
@@ -17,15 +11,22 @@ Broadcom,2022,33.2,reported,
 Broadcom,2023,35.8,reported,
 Broadcom,2024,51.6,reported,Incl VMware
 Broadcom,2025,63.9,reported,FY ends ~Nov; FY2025 actual
+Broadcom,2026,106.5,reported,FY2026 (to Nov-2026); AI semiconductor revenue $22.3B in Q4
 Micron,2020,21.4,reported,FY ends ~Aug (memory)
 Micron,2021,27.7,reported,
 Micron,2022,30.8,reported,
 Micron,2023,15.5,reported,Memory downturn
 Micron,2024,25.1,reported,
 Micron,2025,37.4,reported,HBM ramp
-SK Hynix,2020,27,reported,Memory; KRW 31.9T converted to USD approx
-SK Hynix,2021,37,reported,KRW 43.0T
-SK Hynix,2022,35,reported,KRW 44.6T
-SK Hynix,2023,25,reported,KRW 32.8T; memory downturn (operating loss)
-SK Hynix,2024,48,reported,KRW 66.2T; HBM boom
-SK Hynix,2025,68,reported,KRW 97.1T; HBM leader ~57% share
+NVIDIA,2020,16.7,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2021)
+NVIDIA,2021,26.9,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2022)
+NVIDIA,2022,27.0,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2023)
+NVIDIA,2023,60.9,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2024)
+NVIDIA,2024,130.5,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2025)
+NVIDIA,2025,215.9,reported,FY ends ~Jan; plotted against the calendar year it mostly covers (FY2026); data-center segment $194B
+SK Hynix,2020,27.0,reported,Memory; KRW 31.9T converted to USD approx
+SK Hynix,2021,37.0,reported,KRW 43.0T
+SK Hynix,2022,35.0,reported,KRW 44.6T
+SK Hynix,2023,25.0,reported,KRW 32.8T; memory downturn (operating loss)
+SK Hynix,2024,48.0,reported,KRW 66.2T; HBM boom
+SK Hynix,2025,68.0,reported,KRW 97.1T; HBM leader ~57% share

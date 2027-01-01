@@ -635,15 +635,16 @@ with tab_silicon:
         "distant second.\n"
         "- **Hyperscaler custom chips are becoming a real check on NVIDIA.** "
         "Broadcom, which builds Google's TPU and other in-house accelerators, "
-        "reported \\$16.7B of AI chip revenue in its July 2026 quarter (+221%), "
-        "guides to about \\$58B for FY2026 and sees a path to \\$115B in "
-        "FY2027.\n"
+        "reported \\$22.3B of AI chip revenue in its October 2026 quarter "
+        "(+245%) and \\$106.5B of total revenue for fiscal 2026, and raised its "
+        "fiscal 2027 AI revenue outlook to \\$125B from \\$115B.\n"
         "- **Memory makers earn the most per dollar of revenue.** HBM is sold "
-        "out through 2026 at SK Hynix (about 57% share), "
-        "Micron and Samsung. Micron's revenue went from \\$37B to \\$133B in its "
-        "year to September 2026 at an 81% gross margin, with most 2027 HBM "
-        "supply contracted at higher prices. Memory is the industry's most "
-        "cyclical segment; management expects tight supply through 2028.")
+        "out at SK Hynix (about 57% share), Micron and Samsung. Micron's "
+        "revenue went from \\$37B to \\$133B in its year to September 2026 at an "
+        "81% gross margin, then reached \\$63.6B in the December quarter alone "
+        "at 87%, with HBM sold out for 2027 at fixed prices and volumes. "
+        "Memory is the industry's most cyclical segment; management expects "
+        "tight supply through 2028.")
 
     st.markdown("---")
     st.markdown("#### Global semiconductor sales since 1990 (\\$B)")
@@ -659,13 +660,14 @@ with tab_silicon:
                          hovermode="x unified")
     st.plotly_chart(figsem, width="stretch")
     st.caption(
-        "**Sources:** WSTS Historical Billings Report; WSTS Spring 2026 "
-        "forecast (Jun-2026).  \n**Notes:** the industry cycles (2001 down "
+        "**Sources:** WSTS Historical Billings Report; WSTS Autumn 2026 "
+        "forecast (Dec-2026).  \n**Notes:** the industry cycles (2001 down "
         f"{(1 - SEMI[2001] / SEMI[2000]) * 100:.0f}%, 2009, 2019, 2023) but each "
-        f"peak is higher. Billings through {SEMI_LAST_LABEL} "
-        f"(\\${SEMI_YTD['billings_b'].sum():,.0f}B) already equal "
-        f"{SEMI_YTD['billings_b'].sum() / SEMI_FC.iloc[0] * 100:.0f}% of the "
-        f"{SEMI_FC.index[0]} forecast; WSTS updates it in December.")
+        "peak is higher. In December WSTS raised its 2026 forecast from "
+        f"\\$1.51T to \\${SEMI_FC.iloc[0] / 1000:.1f}T (billings through "
+        f"{SEMI_LAST_LABEL}: \\${SEMI_YTD['billings_b'].sum():,.0f}B) and put "
+        f"2027 at \\${SEMI_FC.iloc[1] / 1000:.1f}T. The forecast bars are "
+        "derived from the growth rates and segment shares WSTS published.")
 
     st.markdown("#### Monthly billings: the cycle in one chart")
     sm = semis_m.dropna(subset=["yoy_pct"]).copy()
@@ -710,8 +712,9 @@ with tab_silicon:
     _mem = semis_segments[semis_segments["segment"] == "Memory (storage)"]
     _mem_tr = _mem[_mem["year"] <= SEMI_REP_YR].nsmallest(1, "sales_b").iloc[0]
     st.caption(
-        "**Sources:** WSTS (2020-24 splits approximate; 2025-27 from the Spring "
-        "2026 release, 2026-27 forecast and hatched).  \n**Notes:** memory is "
+        "**Sources:** WSTS (2020-24 splits approximate; 2025 actual; 2026-27 "
+        "from the Autumn 2026 forecast, derived from its stated logic figures "
+        "and memory shares, hatched).  \n**Notes:** memory is "
         f"the most cyclical segment, from a \\${_mem_tr['sales_b']:.0f}B trough "
         f"({_mem_tr['year']}) to a forecast \\${_m26:,.0f}B "
         f"({SEMI_REP_YR + 1}) on HBM and memory prices, overtaking logic. The AI "
@@ -832,7 +835,9 @@ with tab_systems:
         "(year to June 2026), reported \\$20B of revenue in its September "
         "quarter alone and "
         "guides \\$65-72B for FY2027. Dell's ISG grew 40% in its latest fiscal "
-        "year.\n"
+        "year, then tripled to \\$42B in the October 2026 quarter, with \\$22B "
+        "of AI servers and a record \\$132.3B AI backlog; HPE's server revenue "
+        "rose 40% to \\$25.2B in its year to October 2026.\n"
         "- **Margins stay thin because NVIDIA prices the scarce input.** System "
         "builders earn single digits to low teens while NVIDIA earns about 60% "
         "on the same box.\n"
@@ -1578,8 +1583,9 @@ with tab_neo:
         "- **The economics behind those backlogs are deeply negative.** Nscale "
         "lost \\$1.02B on \\$140.6M of revenue in the first half of 2026, about "
         "seven times revenue; Oracle, running the same model at far greater "
-        "scale, spent \\$28B on capex in one quarter with free cash flow of "
-        "minus \\$5B.\n"
+        "scale, spent \\$31B on capex in the quarter to November 2026 with free "
+        "cash flow of minus \\$24B, and its contract backlog fell \\$26B to "
+        "\\$638B.\n"
         "- **A few anchor tenants carry most of the backlog.** OpenAI added "
         "\\$11.2B to CoreWeave's backlog and Meta committed \\$27B to Nebius. "
         "These contracts let NeoClouds borrow cheaply against their GPUs, and "
@@ -1867,7 +1873,8 @@ with tab_si:
         "revenue fell 0.5% in dollars (2.4% in constant currency) in its year "
         "to March 2026, while Accenture, weighted to higher-end transformation "
         "work, grew 6% in dollars (5% in local currency) in its year to August "
-        "2026 and guides 3 to 6% for FY2027.\n"
+        "2026 and guides 3 to 6% for FY2027, after 4% growth in the first "
+        "quarter.\n"
         "- **The labs are moving into integrators' market.** In May 2026 "
         "Anthropic launched an AI services company with Blackstone, Hellman & "
         "Friedman and Goldman Sachs (about \\$1.5B committed, per the WSJ). "
@@ -1944,7 +1951,11 @@ with tab_telco:
         "dividends and caps growth for their equipment vendors.\n"
         "- **AI traffic grows inside and between data centers, away from "
         "carrier access networks.** The heavy flows run on fiber backbones, so "
-        "optical and data-center interconnect vendors absorb the growth.\n"
+        "optical and data-center interconnect vendors absorb the growth. On "
+        "mobile networks AI is still small but growing fast: generative AI "
+        "rose from 0.06% to 0.31% of mobile traffic in 18 months (Ericsson, "
+        "November 2026), with more of it in uplink, which carriers must add "
+        "capacity for without extra revenue from flat-rate plans.\n"
         "- **Telecoms are the cautionary precedent for AI infrastructure.** "
         "Heavy capex and real usage growth did not produce returns once the "
         "layer above commoditized the network.")
@@ -2143,11 +2154,12 @@ with tab_customer:
         "weekly, but only about 5% paid at the last disclosure (50M of 900M in "
         "February 2026), and 55% of US adults have tried generative AI but only "
         "about 12% use it every workday.\n"
-        "- **Enterprise spend is shifting to applications.** Enterprise AI "
-        "application spend reached \\$19B in 2025, led by "
-        + listing([f"{c.lower()} (\\${v:.1f}B)" for c, v in
-                   ent_spend.nlargest(2, "spend_b")[["category", "spend_b"]]
-                   .itertuples(index=False)]) + ".\n"
+        "- **Enterprise spend is scaling fast, and most of it goes to the "
+        f"labs.** Enterprise AI spend reached \\${ent_spend['spend_b'].sum():.0f}B "
+        "in the year to September 2026, 5.4 times 2025, per Menlo Ventures. "
+        f"Applications took \\${ent_spend['spend_b'].iloc[1:].sum():.0f}B, led by "
+        f"coding (\\${ent_spend.set_index('category').loc['Coding', 'spend_b']:.0f}B), "
+        "and Anthropic, OpenAI and Google captured 69% of all spend.\n"
         "- **Everybody builds, fewer download.** New App Store apps rose "
         f"{(_ap.loc[2025, 'new_apps_k'] / _ap.loc[2024, 'new_apps_k'] - 1) * 100:.0f}% "
         f"to {_ap.loc[2025, 'new_apps_k']:.0f}K in 2025, the first meaningful "
@@ -2159,8 +2171,9 @@ with tab_customer:
         "below the 2020 peak.\n"
         "- **AI raises the security bill.** "
         f"{CVE[CVE_LAST]:,.0f} software vulnerabilities (CVEs, the public "
-        f"catalog of known flaws) were published in the first nine months of "
-        f"{CVE_LAST}, against {CVE[CVE_FULL]:,.0f} in all of {CVE_FULL}. AI "
+        f"catalog of known flaws) were published in {CVE_LAST}, "
+        f"{CVE[CVE_LAST] / CVE[CVE_LAST - 1]:.1f} times the "
+        f"{CVE[CVE_LAST - 1]:,.0f} of {CVE_LAST - 1}. AI "
         "tools find flaws faster than vendors can patch them, and AI-written "
         "code failed security tests in 45% of tasks in Veracode's 2025 "
         "benchmark.\n"
@@ -2236,7 +2249,7 @@ with tab_customer:
             "the two past-week measures are late-2024 readings, flagged in "
             "data.")
     with ud2:
-        st.markdown("#### Enterprise AI application spend, 2025 (\\$B)")
+        st.markdown("#### Enterprise AI spend, year to Sep-2026 (\\$B)")
         figes = px.bar(ent_spend.sort_values("spend_b"), x="spend_b",
                        y="category", orientation="h", text="spend_b",
                        labels={"spend_b": "Annual spend ($B)", "category": ""})
@@ -2247,11 +2260,12 @@ with tab_customer:
                             xaxis_range=[0, ent_spend["spend_b"].max() * 1.25])
         st.plotly_chart(figes, width="stretch")
         st.caption(
-            "**Sources:** Menlo Ventures, State of Generative AI in the Enterprise "
-            "2025.  \n**Notes:** enterprise genAI application spend reached \\$19B in "
-            "2025 (of \\$37B total, up from \\$11.5B in 2024); coding tools are "
-            "the largest departmental use case at \\$4.2B, behind general "
-            "assistants and copilots overall.")
+            "**Sources:** Menlo Ventures, 2026: The State of Enterprise AI "
+            "(Nov-2026; survey of about 400 US enterprises plus market "
+            "analysis).  \n**Notes:** deployment spend of \\$177B, up 5.4 times "
+            "from \\$33B in 2025 on the same basis (the 2025 report's \\$37B used "
+            "a different method). Other applications is the applications total "
+            "less coding and assistants. Menlo is an investor in Anthropic.")
 
     st.markdown("#### Everybody builds, fewer download: new apps vs app "
                 "downloads (index, 2020 = 100)")
@@ -2292,7 +2306,7 @@ with tab_customer:
                             texttemplate="%{text:,.0f}",
                             textposition="outside"))
     figcve.add_trace(go.Bar(x=_cy_["year"], y=_cy_["cves"],
-                            name="Jan-Sep (year to date)", marker_color=RED,
+                            name="Year to date", marker_color=RED,
                             marker_pattern_shape="/", text=_cy_["cves"],
                             texttemplate="%{text:,.0f}",
                             textposition="outside"))

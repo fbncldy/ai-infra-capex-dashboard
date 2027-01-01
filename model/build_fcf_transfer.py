@@ -38,8 +38,8 @@ NV_CONV = NV_H1_FCF / NV_H1_REV        # H1 FY27 FCF conversion, ~39%
 # Micron FY2027 at twice its H2 FY2026 FCF (Q3 17.57 + Q4 32.86).
 MU_FY27 = 2 * (17.57 + 32.86)
 # Broadcom (FY ends Nov) and AMAT (Oct): nine months reported, Q4 at Q3's rate.
-AVGO_FY26 = 31.94 + 13.67
-AMAT_FY26 = 3.58 + 2.33
+AVGO_FY26 = 47.24 - 1.96                # FY2026 10-K: OCF less capex
+AMAT_FY26 = 8.87 - 2.67                 # FY2026 10-K: OCF less capex
 AVGO_FY27 = 65.0                       # line of sight to $115B AI revenue
 AMAT_FY27 = 8.0
 # Hyperscalers 2026: FY2025 OCF grown at the year-to-date pace (latest 10-Q).
